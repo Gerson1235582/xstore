@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>XStore | Catálogo</title>
+  <link rel="stylesheet" href="/css/global.css">
+  <link rel="stylesheet" href="/css/tienda.css?v={{ cache_version }}">
+  <link rel="stylesheet" href="/css/extra.css?v={{ cache_version }}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+
+<header class="main-header">
+  <a href="/" class="logo">X<span>STORE</span></a>
+  <nav class="navigation">
+    <a href="/" class="nav-link">Inicio</a>
+    <a href="/catalogo" class="nav-link active">Catálogo</a>
+    {% if sesion and sesion.get('usuario') %}
+      <a href="/mis_pedidos" class="nav-link">Mis pedidos</a>
+    {% endif %}
+    <a href="/contacto" class="nav-link">Contacto</a>
+    <a href="/carrito" class="nav-link nav-badge">
+      Carrito <span class="count">{{ sesion.get('carrito', [])|length }}</span>
+    </a>
+    {% if sesion and sesion.get('usuario') %}
+      {% if sesion.get('es_admin') %}
+        <a href="/dashboard" class="nav-link" style="color:var(--blue);"> Dashboard</a>
+      {% endif %}
+      <a href="/logout" class="nav-link danger">Salir</a>
+    {% else %}
+      <a href="/login" class="nav-link success">Iniciar sesión</a>
+    {% endif %}
+  </nav>
+</header>
+
+<main>
+  <div class="container">
+    <div class="page-header">
+      <h1 class="page-title">Catálogo</h1>
+      <p class="page-sub">Elige tus títulos favoritos listos para jugar. Keys verificadas y canjeables en Steam, Epic, Rockstar y EA.</p>
+      <div class="search-wrap">
+        <span class="search-icon"><i class="fas fa-search"></i></span>
+        <input type="text" id="buscador" placeholder="Busca un juego...">
+      </div>
+
+      <!-- Catálogo con filtros avanzados -->
+      <div class="filter-bar">
+        <div class="filter-group" id="filtroPlataforma">
+          <button class="filter-chip active" data-plataforma="todos">Todos</button>
+          <button class="filter-chip" data-plataforma="Steam"><i class="fa-brands fa-steam"></i> Steam</button>
+          <button class="filter-chip" data-plataforma="Epic">Epic Games</button>
+          <button class="filter-chip" data-plataforma="Rockstar">Rockstar</button>
+          <button class="filter-chip" data-plataforma="EA">EA</button>
+        </div>
+        <div class="filter-group filter-group-right">
+          <select id="filtroCategoria" class="filter-select">
+            <option value="todos">Todas las categorías</option>
+            <option value="Acción">Acción</option>
+            <option value="Terror">Terror</option>
+            <option value="RPG">RPG</option>
+            <option value="Deportes">Deportes</option>
+            <option value="Plataformas">Plataformas</option>
+          </select>
+          <select id="filtroOrden" class="filter-select">
+            <option value="relevancia">Relevancia</option>
+            <option value="precio_asc">Precio: menor a mayor</option>
+            <option value="precio_desc">Precio: mayor a menor</option>
+            <option value="rating">Mejor calificados</option>
+          </select>
+          <label class="filter-toggle">
+            <input type="checkbox" id="filtroOfertas">
+            <span>Solo ofertas</span>
+          </label>
+        </div>
+      </div>
+      <p class="filter-count" id="filtroResumenTexto">{{ juegos|length }} juego{{ 's' if juegos|length != 1 else '' }} encontrado{{ 's' if juegos|length != 1 else '' }}</p>
+    </div>
+
+    <div class="catalog-grid" id="catalogGrid">
+      {% for j in juegos %}
+      <div class="prod-card"
+           data-id="{{ j.id }}"
+           data-plataforma="{{ j.plataforma }}"
+           data-categoria="{{ j.categoria }}"
+           data-precio="{{ j.precio }}"
+           data-rating="{{ j.rating }}"
+           data-oferta="{{ 1 if j.oferta_pct > 0 else 0 }}">
+        <div class="prod-img-wrap">
+          <img src="/img/{{ j.img }}" alt="{{ j.nombre }}" loading="lazy">
+          <span class="plat-tag plat-tag-{{ j.plataforma|lower }}">{{ j.plataforma }}</span>
+          {% if j.oferta_pct > 0 %}
+            <span class="badge-oferta">-{{ j.oferta_pct }}%</span>
+          {% endif %}
+          {% if j.stock_bajo %}
+            <span class="badge-stock-bajo"><i class="fas fa-bolt"></i> ¡Quedan {{ j.stock }} keys!</span>
+          {% endif %}
+        </div>
+        <div class="prod-body">
+          <div class="prod-title">{{ j.nombre }}</div>
+          <p class="prod-desc">{{ j.desc }}</p>
+
+          <button type="button" class="prod-rating" data-juego-id="{{ j.id }}" data-juego-nombre="{{ j.nombre }}">
+            <span class="stars" style="--rating:{{ j.rating }}"></span>
+            <span class="rating-num">{{ j.rating if j.rating else "Sin calificar" }}</span>
+            <span class="rating-count">({{ j.num_resenas }} reseña{{ 's' if j.num_resenas != 1 else '' }})</span>
+          </button>
+
+          <div class="prod-price-row">
+            {% if j.precio_antes %}
+              <span class="prod-price-before">S/. {{ "%.2f"|format(j.precio_antes) }}</span>
+            {% endif %}
+            <span class="prod-price">S/. {{ "%.2f"|format(j.precio) }}</span>
+          </div>
+
+          <form action="/agregar_al_carrito" method="POST">
+            <input type="hidden" name="id" value="{{ j.id }}">
+            <button type="submit" class="btn-comprar">Agregar al carrito</button>
+          </form>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <p class="filter-empty" id="filtroVacio" style="display:none;">
+      No encontramos juegos con esos filtros. Prueba quitando alguno.
+    </p>
+  </div>
+</main>
+
+<!-- Modal de reseñas y calificaciones -->
+<div class="modal-overlay" id="modalResenas">
+  <div class="modal-card">
+    <button type="button" class="modal-close" id="cerrarModal">&times;</button>
+    <h3 id="modalTitulo">Reseñas</h3>
+    <div class="modal-rating-resumen" id="modalResumen"></div>
+
+    <div id="modalFormWrap" class="modal-form-resena" style="display:none;">
+      <p class="modal-form-label">Tu calificación</p>
+      <div class="star-input" id="starInput">
+        <i class="fas fa-star" data-val="1"></i>
+        <i class="fas fa-star" data-val="2"></i>
+        <i class="fas fa-star" data-val="3"></i>
+        <i class="fas fa-star" data-val="4"></i>
+        <i class="fas fa-star" data-val="5"></i>
+      </div>
+      <textarea id="comentarioResena" rows="2" placeholder="Cuéntale a otros gamers qué te pareció..."></textarea>
+      <button type="button" class="btn btn-primary" id="btnEnviarResena" style="width:100%;justify-content:center;">Publicar reseña</button>
+      <p class="modal-error" id="modalError" style="display:none;"></p>
+    </div>
+    <p class="modal-login-hint" id="modalLoginHint" style="display:none;">
+      <a href="/login">Inicia sesión</a> para dejar tu calificación.
+    </p>
+
+    <div class="modal-resena-list" id="modalLista"></div>
+  </div>
+</div>
+
+<footer class="main-footer">
+  <div class="footer-main">
+    <div>
+      <span class="footer-logo">XSTORE</span>
+      <span class="footer-text">&copy; 2026 XStore &mdash; Proyecto Académico de Tienda Gamer.</span>
+    </div>
+    <div class="footer-links">
+      <a href="/guia-compra-segura">Guía de compra segura</a>
+      <a href="/garantias">Garantías y devoluciones</a>
+      <a href="/contacto">Contacto</a>
+    </div>
+  </div>
+  <div class="footer-badges">
+    <span class="footer-badges-label">Aceptamos</span>
+    <span class="pay-badge pay-visa">Visa</span>
+    <span class="pay-badge pay-mc">Mastercard</span>
+    <span class="pay-badge pay-yape">Yape</span>
+    <span class="pay-badge pay-plin">Plin</span>
+    <span class="footer-badges-label footer-badges-label-2">Keys canjeables en</span>
+    <span class="plat-badge">Steam</span>
+    <span class="plat-badge">Epic Games</span>
+    <span class="plat-badge">Rockstar</span>
+    <span class="plat-badge">EA App</span>
+  </div>
+</footer>
+
+<script src="/js/tienda.js"></script>
+</body>
+</html>

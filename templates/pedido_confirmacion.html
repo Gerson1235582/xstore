@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>XStore | Pedido #{{ pedido.id }}</title>
+  <link rel="stylesheet" href="/css/global.css">
+  <link rel="stylesheet" href="/css/tienda.css">
+  <link rel="stylesheet" href="/css/extra.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+
+<header class="main-header">
+  <a href="/" class="logo">X<span>STORE</span></a>
+  <nav class="navigation">
+    <a href="/" class="nav-link">Inicio</a>
+    <a href="/catalogo" class="nav-link">Catálogo</a>
+    <a href="/mis_pedidos" class="nav-link active">Mis pedidos</a>
+    <a href="/logout" class="nav-link danger">Salir</a>
+  </nav>
+</header>
+
+<main>
+  <div class="container" style="max-width:780px;">
+
+    <div class="confirm-banner">
+      <div class="confirm-icon"><i class="fas fa-circle-check"></i></div>
+      <div>
+        <h1>¡Pago confirmado y key entregada!</h1>
+        <p>Pedido #{{ pedido.id }} &middot; {{ pedido.fecha }} &middot; S/. {{ "%.2f"|format(pedido.total) }} vía {{ pedido.metodo_pago|capitalize }}</p>
+      </div>
+    </div>
+
+    {% for item in items %}
+    <div class="key-card">
+      <div class="key-card-head">
+        <div>
+          <div class="key-game-name">{{ item.juego_nombre }}</div>
+          <span class="plat-badge">{{ item.plataforma }}</span>
+        </div>
+        <span class="key-status-ok"><i class="fas fa-shield-halved"></i> Key verificada</span>
+      </div>
+
+      <div class="key-box">
+        <span class="key-text" data-key="{{ item.clave }}">••••&#8209;••••&#8209;••••&#8209;••••</span>
+        <button type="button" class="btn-key-action btn-revelar"><i class="fas fa-eye"></i> Mostrar</button>
+        <button type="button" class="btn-key-action btn-copiar"><i class="fas fa-copy"></i> Copiar</button>
+      </div>
+
+      <p class="key-instructions">
+        {% if item.plataforma == 'Steam' %}
+          Abre Steam &rarr; botón <b>+ Agregar un juego</b> &rarr; <b>Activar un producto en Steam</b> &rarr; pega tu key.
+        {% elif item.plataforma == 'Epic' %}
+          Abre Epic Games Launcher &rarr; <b>Biblioteca</b> &rarr; <b>Canjear código</b> &rarr; pega tu key.
+        {% elif item.plataforma == 'Rockstar' %}
+          Abre Rockstar Games Launcher &rarr; menú &rarr; <b>Canjear código</b> &rarr; pega tu key.
+        {% elif item.plataforma == 'EA' %}
+          Abre la EA App &rarr; <b>Canjear código</b> &rarr; pega tu key.
+        {% endif %}
+      </p>
+
+      <div class="key-card-foot">
+        {% if item.tiene_reclamo %}
+          <span class="reclamo-enviado"><i class="fas fa-circle-info"></i> Ya reportaste un problema con esta key. Nuestro equipo lo está revisando.</span>
+        {% else %}
+          <button type="button" class="btn-link-reclamo" data-toggle-reclamo="{{ item.id }}">¿Problemas con esta key? Reportar</button>
+          <form action="/reclamo" method="POST" class="reclamo-form" id="reclamo-{{ item.id }}" style="display:none;">
+            <input type="hidden" name="pedido_item_id" value="{{ item.id }}">
+            <select name="motivo" required>
+              {% for m in motivos_reclamo %}<option value="{{ m }}">{{ m }}</option>{% endfor %}
+            </select>
+            <textarea name="detalle" rows="2" placeholder="Cuéntanos qué pasó (opcional)"></textarea>
+            <button type="submit" class="btn btn-outline" style="width:100%;justify-content:center;">Enviar reclamo</button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+
+    <a href="/mis_pedidos" class="btn btn-ghost" style="margin-top:10px;">&larr; Ver todos mis pedidos</a>
+  </div>
+</main>
+
+<footer class="main-footer">
+  <div class="footer-main">
+    <div>
+      <span class="footer-logo">XSTORE</span>
+      <span class="footer-text">&copy; 2026 XStore &mdash; Proyecto Académico de Tienda Gamer.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="/js/pedido.js"></script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>XStore | Garantías y devoluciones</title>
+  <link rel="stylesheet" href="/css/global.css">
+  <link rel="stylesheet" href="/css/extra.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+
+<header class="main-header">
+  <a href="/" class="logo">X<span>STORE</span></a>
+  <nav class="navigation">
+    <a href="/" class="nav-link">Inicio</a>
+    <a href="/catalogo" class="nav-link">Catálogo</a>
+    <a href="/garantias" class="nav-link active">Garantías</a>
+    <a href="/contacto" class="nav-link">Contacto</a>
+    {% if sesion and sesion.get('usuario') %}
+      <a href="/logout" class="nav-link danger">Salir</a>
+    {% else %}
+      <a href="/login" class="nav-link success">Iniciar sesión</a>
+    {% endif %}
+  </nav>
+</header>
+
+<main>
+  <div class="container">
+    <div class="page-header">
+      <h1 class="page-title">Garantías y devoluciones</h1>
+      <p class="page-sub">Política clara para que compres con total confianza.</p>
+    </div>
+
+    <div class="info-grid">
+      <div class="info-card">
+        <div class="info-card-icon"><i class="fas fa-key"></i></div>
+        <h3>Key inválida o duplicada</h3>
+        <p>Si tu key no se canjea correctamente, te entregamos una nueva sin costo apenas validemos el caso.</p>
+      </div>
+      <div class="info-card">
+        <div class="info-card-icon"><i class="fas fa-hourglass-half"></i></div>
+        <h3>No recibiste tu key</h3>
+        <p>Si el sistema no asignó tu key tras un pago aprobado, la generamos y enviamos de inmediato.</p>
+      </div>
+      <div class="info-card">
+        <div class="info-card-icon"><i class="fas fa-rotate-left"></i></div>
+        <h3>Reembolso</h3>
+        <p>Si reportas el problema dentro de las 24 horas y la key aún no fue canjeada, evaluamos el reembolso total.</p>
+      </div>
+      <div class="info-card">
+        <div class="info-card-icon"><i class="fas fa-headset"></i></div>
+        <h3>Soporte postventa</h3>
+        <p>Nuestro equipo responde reclamos y dudas en menos de 24 horas por chat de <a href="/contacto">contacto</a>.</p>
+      </div>
+    </div>
+
+    <div class="steps-section">
+      <h2 class="section-title" style="font-size:26px;">¿Cómo gestionamos un reclamo?</h2>
+      <div class="steps-list">
+        <div class="step-item"><span class="step-num">1</span><div><b>Registro del reclamo</b><p>Lo reportas desde <a href="/mis_pedidos">Mis pedidos</a> indicando el motivo (key inválida, duplicada, no recibida, etc.).</p></div></div>
+        <div class="step-item"><span class="step-num">2</span><div><b>Evaluación del caso</b><p>Nuestro equipo de soporte revisa el estado real de la key en el inventario.</p></div></div>
+        <div class="step-item"><span class="step-num">3</span><div><b>Resolución</b><p>Reemplazamos la key o gestionamos el reembolso según corresponda.</p></div></div>
+        <div class="step-item"><span class="step-num">4</span><div><b>Cierre y documentación</b><p>Quedas notificado y el caso se documenta en tu historial de pedidos.</p></div></div>
+      </div>
+    </div>
+
+    <p class="garantia-plazo"><i class="fas fa-circle-info"></i> Plazo máximo para reportar un reclamo: <b>7 días</b> desde la fecha de compra.</p>
+  </div>
+</main>
+
+<footer class="main-footer">
+  <div class="footer-main">
+    <div>
+      <span class="footer-logo">XSTORE</span>
+      <span class="footer-text">&copy; 2026 XStore &mdash; Proyecto Académico de Tienda Gamer.</span>
+    </div>
+    <div class="footer-links">
+      <a href="/guia-compra-segura">Guía de compra segura</a>
+      <a href="/contacto">Contacto</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

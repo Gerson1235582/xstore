@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>XStore | Guía de compra segura</title>
+  <link rel="stylesheet" href="/css/global.css">
+  <link rel="stylesheet" href="/css/extra.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+
+<header class="main-header">
+  <a href="/" class="logo">X<span>STORE</span></a>
+  <nav class="navigation">
+    <a href="/" class="nav-link">Inicio</a>
+    <a href="/catalogo" class="nav-link">Catálogo</a>
+    <a href="/guia-compra-segura" class="nav-link active">Guía segura</a>
+    <a href="/contacto" class="nav-link">Contacto</a>
+    {% if sesion and sesion.get('usuario') %}
+      <a href="/logout" class="nav-link danger">Salir</a>
+    {% else %}
+      <a href="/login" class="nav-link success">Iniciar sesión</a>
+    {% endif %}
+  </nav>
+</header>
+
+<main>
+  <div class="container">
+    <div class="page-header">
+      <h1 class="page-title">Guía de compra segura</h1>
+      <p class="page-sub">Buenos hábitos para comprar videojuegos digitales sin caer en estafas.</p>
+    </div>
+
+    <div class="info-grid">
+      <div class="info-card">
+        <div class="info-card-icon"><i class="fas fa-store"></i></div>
+        <h3>Compra en tiendas verificadas</h3>
+        <p>Prefiere catálogos con control de calidad de keys, como el de XStore, antes que sitios desconocidos o foros.</p>
+      </div>
+      <div class="info-card">
+        <div class="info-card-icon"><i class="fas fa-star"></i></div>
+        <h3>Lee reseñas y calificaciones</h3>
+        <p>Revisa las opiniones de otros gamers en cada ficha del catálogo antes de pagar.</p>
+      </div>
+      <div class="info-card">
+        <div class="info-card-icon"><i class="fas fa-lock"></i></div>
+        <h3>Verifica el medio de pago</h3>
+        <p>Usa pasarelas con conexión segura y métodos reconocidos: tarjeta, Yape o Plin. Nunca pagues por transferencia a una cuenta personal sin respaldo.</p>
+      </div>
+      <div class="info-card">
+        <div class="info-card-icon"><i class="fas fa-file-invoice"></i></div>
+        <h3>Conserva tu comprobante</h3>
+        <p>Guarda el número de pedido; lo necesitarás para cualquier reclamo o garantía.</p>
+      </div>
+      <div class="info-card">
+        <div class="info-card-icon"><i class="fas fa-user-secret"></i></div>
+        <h3>No compartas tu key</h3>
+        <p>Tu clave es de un solo uso. Compartirla la deja inválida para reclamos posteriores.</p>
+      </div>
+      <div class="info-card">
+        <div class="info-card-icon"><i class="fas fa-clock"></i></div>
+        <h3>Reporta a tiempo</h3>
+        <p>Si algo falla, avisa a soporte dentro de las 48 horas para una solución más rápida.</p>
+      </div>
+    </div>
+
+    <div class="banner-tip">
+      <i class="fas fa-shield-halved"></i>
+      <p>Todas las keys en XStore pasan por <b>control de calidad y validación previa al envío</b> antes de llegar a tu cuenta.</p>
+    </div>
+  </div>
+</main>
+
+<footer class="main-footer">
+  <div class="footer-main">
+    <div>
+      <span class="footer-logo">XSTORE</span>
+      <span class="footer-text">&copy; 2026 XStore &mdash; Proyecto Académico de Tienda Gamer.</span>
+    </div>
+    <div class="footer-links">
+      <a href="/garantias">Garantías y devoluciones</a>
+      <a href="/contacto">Contacto</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>XStore | Contacto</title>
+  <link rel="stylesheet" href="/css/global.css">
+  <link rel="stylesheet" href="/css/contacto.css">
+  <link rel="stylesheet" href="/css/extra.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+
+<header class="main-header">
+  <a href="/" class="logo">X<span>STORE</span></a>
+  <nav class="navigation">
+    <a href="/" class="nav-link">Inicio</a>
+    <a href="/catalogo" class="nav-link">Catálogo</a>
+    {% if sesion and sesion.get('usuario') %}
+      <a href="/mis_pedidos" class="nav-link">Mis pedidos</a>
+    {% endif %}
+    <a href="/contacto" class="nav-link active">Contacto</a>
+    {% if sesion and sesion.get('usuario') %}
+      <span class="nav-link" style="color:var(--muted);cursor:default;">{{ sesion.get('usuario') }}</span>
+      <a href="/logout" class="nav-link danger">Salir</a>
+    {% else %}
+      <a href="/login" class="nav-link success">Iniciar sesión</a>
+    {% endif %}
+  </nav>
+</header>
+
+<main>
+  <div class="container">
+    <div class="contact-layout">
+
+      <div class="contact-info">
+        <div class="section-label">Soporte</div>
+        <h1>Contáctanos</h1>
+        <p>¿Tienes dudas con tu pedido, un juego o tu cuenta? Escríbenos y te respondemos rápido.</p>
+
+        <div class="contact-items">
+          <div class="contact-item">
+            <div class="contact-item-icon"></div>
+            <div>
+              <div class="contact-item-label">Email</div>
+              <div class="contact-item-val">soporte@xstore.pe</div>
+            </div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-item-icon"><i class="fas fa-clock"></i></div>
+            <div>
+              <div class="contact-item-label">Tiempo de respuesta</div>
+              <div class="contact-item-val">Menos de 24 horas</div>
+            </div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-item-icon"></div>
+            <div>
+              <div class="contact-item-label">Plataformas</div>
+              <div class="contact-item-val">Steam · Epic · Rockstar · EA App</div>
+            </div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-item-icon"><i class="fas fa-shield-halved"></i></div>
+            <div>
+              <div class="contact-item-label">¿Problemas con tu pedido?</div>
+              <div class="contact-item-val"><a href="/mis_pedidos">Revisa tus pedidos</a> o consulta nuestra <a href="/garantias">política de garantías</a>.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="contact-form-card">
+        <h3>Enviar mensaje</h3>
+
+        {% if error %}
+        <div style="background:rgba(242,85,85,.12);border:1px solid rgba(242,85,85,.4);color:#f25555;
+                    border-radius:8px;padding:10px 14px;margin-bottom:16px;font-size:.9rem;">
+          {{ error }}
+        </div>
+        {% endif %}
+
+        {% if ok %}
+        <div style="background:rgba(61,232,122,.12);border:1px solid rgba(61,232,122,.4);color:#3de87a;
+                    border-radius:8px;padding:10px 14px;margin-bottom:16px;font-size:.9rem;">
+          {{ ok }}
+        </div>
+        {% endif %}
+
+        <form action="/contacto" method="POST">
+          <div class="field">
+            <label>Tu nombre</label>
+            <input type="text" name="nombre" value="{{ nombre or '' }}" placeholder="John Doe" required>
+          </div>
+          <div class="field">
+            <label>Correo electrónico</label>
+            <input type="email" name="email" value="{{ email or '' }}" placeholder="tu@correo.com" required>
+          </div>
+          <div class="field">
+            <label>Mensaje</label>
+            <textarea rows="5" name="mensaje" placeholder="¿En qué te podemos ayudar?" required style="resize:vertical;">{{ mensaje or '' }}</textarea>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:13px;">
+            Enviar mensaje
+          </button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+</main>
+
+<footer class="main-footer">
+  <div class="footer-main">
+    <div>
+      <span class="footer-logo">XSTORE</span>
+      <span class="footer-text">&copy; 2026 XStore &mdash; Proyecto Académico de Tienda Gamer.</span>
+    </div>
+    <div class="footer-links">
+      <a href="/guia-compra-segura">Guía de compra segura</a>
+      <a href="/garantias">Garantías y devoluciones</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

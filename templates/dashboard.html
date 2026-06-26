@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>XStore | Dashboard Admin</title>
+  <link rel="stylesheet" href="/css/global.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+  <link rel="stylesheet" href="/css/extra.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<header class="main-header">
+  <a href="/" class="logo">X<span>STORE</span></a>
+  <nav class="navigation">
+    <a href="/" class="nav-link">Inicio</a>
+    <a href="/catalogo" class="nav-link">Catálogo</a>
+    <a href="/dashboard" class="nav-link active">Dashboard</a>
+    {% if sesion.usuario %}
+      <a href="/logout" class="nav-link danger">Cerrar sesión</a>
+    {% endif %}
+  </nav>
+</header>
+
+<div class="dash-layout">
+
+  <aside class="dash-sidebar">
+    <div class="dash-brand">
+      <span class="dash-brand-icon"></span>
+      <span>Panel Admin</span>
+    </div>
+    <nav class="dash-nav">
+      <a href="#resumen"   class="dash-nav-item active"><span class="dash-nav-icon"></span> Resumen</a>
+      <a href="#graficos"  class="dash-nav-item"><span class="dash-nav-icon"></span> Gráficos</a>
+      <a href="#pedidos"   class="dash-nav-item"><span class="dash-nav-icon"></span> Pedidos</a>
+      <a href="#inventario" class="dash-nav-item"><span class="dash-nav-icon"></span> Inventario de keys</a>
+      <a href="#reclamos"  class="dash-nav-item"><span class="dash-nav-icon"></span> Reclamos</a>
+      <a href="#usuarios"  class="dash-nav-item"><span class="dash-nav-icon"></span> Usuarios</a>
+      <a href="#mensajes"  class="dash-nav-item"><span class="dash-nav-icon"></span> Mensajes</a>
+      <a href="#bitacora"  class="dash-nav-item"><span class="dash-nav-icon"></span> Bitácora</a>
+      <a href="/catalogo"  class="dash-nav-item"><span class="dash-nav-icon"></span> Catálogo</a>
+      <a href="/"          class="dash-nav-item"><span class="dash-nav-icon"></span> Ver Tienda</a>
+    </nav>
+    <div class="dash-sidebar-footer">
+      <div class="dash-admin-badge">
+        <span class="dash-admin-avatar">{{ sesion.usuario[0]|upper }}</span>
+        <div>
+          <div class="dash-admin-name">{{ sesion.usuario }}</div>
+          <div class="dash-admin-role">Administrador</div>
+        </div>
+      </div>
+      <a href="/logout" class="dash-logout-btn">Salir</a>
+    </div>
+  </aside>
+
+  <main class="dash-main">
+
+    <div class="dash-topbar">
+      <div>
+        <h1 class="dash-page-title">Dashboard</h1>
+        <p class="dash-page-sub">Bienvenido, <strong>{{ sesion.usuario }}</strong> — Panel de control de XStore</p>
+      </div>
+      <div class="dash-topbar-actions">
+        <span class="dash-status-dot"></span>
+        <span class="dash-status-text">Sistema activo</span>
+      </div>
+    </div>
+
+    <!-- RF-13: Indicadores -->
+    <div id="resumen" class="dash-stats">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:rgba(79,142,247,.15);color:#4f8ef7;"></div>
+        <div class="stat-info">
+          <span class="stat-value">{{ total_usuarios }}</span>
+          <span class="stat-label">Usuarios activos</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:rgba(61,232,122,.12);color:#3de87a;"></div>
+        <div class="stat-info">
+          <span class="stat-value">10</span>
+          <span class="stat-label">Juegos en catálogo</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:rgba(255,183,77,.12);color:#ffb74d;"></div>
+        <div class="stat-info">
+          <span class="stat-value">{{ total_carritos }}</span>
+          <span class="stat-label">Carritos activos</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:rgba(242,85,85,.12);color:#f25555;"></div>
+        <div class="stat-info">
+          <span class="stat-value">{{ total_mensajes }}</span>
+          <span class="stat-label">Mensajes sin leer</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:rgba(61,232,122,.12);color:#3de87a;"></div>
+        <div class="stat-info">
+          <span class="stat-value">S/. {{ "%.0f"|format(ingresos_totales) }}</span>
+          <span class="stat-label">Ingresos totales</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:rgba(79,142,247,.15);color:#4f8ef7;"></div>
+        <div class="stat-info">
+          <span class="stat-value">{{ total_pedidos }}</span>
+          <span class="stat-label">Pedidos pagados</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:rgba(242,85,85,.12);color:#f25555;"></div>
+        <div class="stat-info">
+          <span class="stat-value">{{ reclamos_abiertos }}</span>
+          <span class="stat-label">Reclamos abiertos</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Gráficos -->
+    <div id="graficos" class="dash-charts-grid">
+      <div class="dash-section">
+        <div class="dash-section-header">
+          <h2 class="dash-section-title">Usuarios registrados por día</h2>
+        </div>
+        <div class="chart-wrap"><canvas id="chartUsuarios"></canvas></div>
+      </div>
+      <div class="dash-section">
+        <div class="dash-section-header">
+          <h2 class="dash-section-title">Juegos más populares</h2>
+        </div>
+        <div class="chart-wrap"><canvas id="chartJuegos"></canvas></div>
+      </div>
+      <div class="dash-section">
+        <div class="dash-section-header">
+          <h2 class="dash-section-title">Ventas simuladas por mes</h2>
+        </div>
+        <div class="chart-wrap"><canvas id="chartVentas"></canvas></div>
+      </div>
+      <div class="dash-section">
+        <div class="dash-section-header">
+          <h2 class="dash-section-title">Visitas a la tienda</h2>
+        </div>
+        <div class="chart-wrap"><canvas id="chartVisitas"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Pedidos: cobro, pago y entrega de keys -->
+    <div id="pedidos" class="dash-section" style="margin-top:24px;">
+      <div class="dash-section-header">
+        <h2 class="dash-section-title">Pedidos</h2>
+        <span class="dash-badge">{{ total_pedidos }} totales</span>
+      </div>
+      <div class="dash-table-wrap">
+        <table class="dash-table">
+          <thead>
+            <tr><th>#</th><th>Usuario</th><th>Ítems</th><th>Método</th><th>Total</th><th>Estado</th><th>Fecha</th></tr>
+          </thead>
+          <tbody>
+            {% for p in pedidos %}
+            <tr>
+              <td class="td-id">#{{ p['id'] }}</td>
+              <td class="td-user">{{ p['usuario'] }}</td>
+              <td>{{ p['items'] }}</td>
+              <td><span class="plat-badge">{{ p['metodo_pago']|capitalize }}</span></td>
+              <td style="color:#3de87a;font-weight:700;">S/. {{ "%.2f"|format(p['total']) }}</td>
+              <td><span class="badge-accion badge-verde">{{ p['estado']|capitalize }}</span></td>
+              <td style="font-size:.8rem;color:#888899;">{{ p['fecha'] }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7" class="td-empty">Aún no se registran pedidos.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Inventario de keys: control y rotación del inventario digital -->
+    <div id="inventario" class="dash-section" style="margin-top:24px;">
+      <div class="dash-section-header">
+        <h2 class="dash-section-title">Inventario de keys</h2>
+        <span class="dash-badge">Umbral mínimo: 3 disponibles</span>
+      </div>
+      <div class="dash-table-wrap">
+        <table class="dash-table">
+          <thead>
+            <tr><th>Juego</th><th>Plataforma</th><th>Disponibles</th><th>Asignadas</th><th>Inválidas</th><th>Estado de stock</th></tr>
+          </thead>
+          <tbody>
+            {% for inv in inventario %}
+            <tr>
+              <td class="td-user">{{ inv['nombre'] }}</td>
+              <td><span class="plat-badge">{{ inv['plataforma'] }}</span></td>
+              <td>{{ inv['disponibles'] }}</td>
+              <td>{{ inv['asignadas'] }}</td>
+              <td>{{ inv['invalidas'] }}</td>
+              <td>
+                {% if inv['stock_bajo'] %}
+                  <span class="badge-accion badge-rojo"><i class="fas fa-bolt"></i> Stock bajo</span>
+                {% else %}
+                  <span class="badge-accion badge-verde">OK</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Reclamos: evaluación, resolución y reemplazo de keys -->
+    <div id="reclamos" class="dash-section" style="margin-top:24px;">
+      <div class="dash-section-header">
+        <h2 class="dash-section-title">Reclamos, devoluciones y garantías</h2>
+        <span class="dash-badge">{{ reclamos_abiertos }} abiertos</span>
+      </div>
+      <div class="dash-table-wrap">
+        <table class="dash-table">
+          <thead>
+            <tr><th>#</th><th>Usuario</th><th>Juego</th><th>Motivo</th><th>Detalle</th><th>Estado</th><th>Fecha</th><th>Acción</th></tr>
+          </thead>
+          <tbody>
+            {% for r in reclamos %}
+            <tr>
+              <td class="td-id">#{{ r['id'] }}</td>
+              <td class="td-user">{{ r['usuario'] }}</td>
+              <td>{{ r['juego_nombre'] }} <span class="plat-badge">{{ r['plataforma'] }}</span></td>
+              <td>{{ r['motivo'] }}</td>
+              <td style="max-width:200px;font-size:.85rem;color:#aaa;">{{ (r['detalle'] or '—')[:90] }}</td>
+              <td>
+                {% if r['estado'] == 'abierto' %}
+                  <span class="badge-accion badge-naranja">Abierto</span>
+                {% else %}
+                  <span class="badge-accion badge-verde">Resuelto</span>
+                {% endif %}
+              </td>
+              <td style="font-size:.8rem;color:#888899;white-space:nowrap;">{{ r['fecha'] }}</td>
+              <td>
+                {% if r['estado'] == 'abierto' %}
+                <form action="/dashboard/reclamo/resolver/{{ r['id'] }}" method="POST" class="reclamo-resolver-form">
+                  <input type="text" name="respuesta" placeholder="Respuesta al usuario" style="width:140px;font-size:12px;padding:5px 8px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);">
+                  <label style="font-size:11px;color:var(--muted);display:flex;align-items:center;gap:4px;margin:4px 0;">
+                    <input type="checkbox" name="reemplazar" {% if r['motivo'] in ['Key inválida', 'Key duplicada'] %}checked{% endif %}> Reemplazar key
+                  </label>
+                  <button type="submit" class="btn-del" style="background:rgba(61,232,122,.12);color:#3de87a;border-color:#3de87a;">Resolver</button>
+                </form>
+                {% else %}
+                  <span class="td-protected">{{ r['respuesta'] or 'Resuelto' }}</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="8" class="td-empty">No hay reclamos registrados.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- RF-09/RF-16/RF-21: Tabla de usuarios con control de acceso -->
+    <div id="usuarios" class="dash-section" style="margin-top:24px;">
+      <div class="dash-section-header">
+        <h2 class="dash-section-title">Usuarios registrados</h2>
+        <span class="dash-badge">{{ total_usuarios }} activos</span>
+      </div>
+      <div class="dash-table-wrap">
+        <table class="dash-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Usuario</th>
+              <th>Email</th>
+              <th>Rol</th>
+              <th>Estado</th>
+              <th>Registrado</th>
+              <th>Acción</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for u in usuarios %}
+            <tr {% if u['es_admin'] %}class="row-admin"{% endif %} {% if not u['activo'] %}style="opacity:.5"{% endif %}>
+              <td class="td-id">{{ u['id'] }}</td>
+              <td class="td-user">
+                <span class="user-avatar">{{ u['username'][0]|upper }}</span>
+                {{ u['username'] }}
+              </td>
+              <td class="td-email">{{ u['email'] }}</td>
+              <td>
+                {% if u['es_admin'] %}
+                  <span class="role-badge role-admin">Admin</span>
+                {% else %}
+                  <span class="role-badge role-user">Usuario</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if u['activo'] %}
+                  <span style="color:#3de87a;font-size:.8rem;">● Activo</span>
+                {% else %}
+                  <span style="color:#f25555;font-size:.8rem;">● Inactivo</span>
+                {% endif %}
+              </td>
+              <td style="font-size:.8rem;color:#888899;">{{ u['created_at'] or '—' }}</td>
+              <td>
+                {% if not u['es_admin'] %}
+                  {% if u['activo'] %}
+                    <!-- RF-04: Desactivar sin borrar (mantiene historial) -->
+                  <form action="/dashboard/desactivar/{{ u['id'] }}" method="POST"
+                      class="form-desactivar" data-username="{{ u['username'] }}">
+                    <button type="submit" class="btn-del">Desactivar</button>
+                  </form>
+                  {% else %}
+                    <!-- RF-03: Reactivar usuario -->
+                    <form action="/dashboard/activar/{{ u['id'] }}" method="POST">
+                      <button type="submit" class="btn-del" style="background:rgba(61,232,122,.15);color:#3de87a;border-color:#3de87a;">Activar</button>
+                    </form>
+                  {% endif %}
+                {% else %}
+                  <span class="td-protected">Protegido</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7" class="td-empty">No hay usuarios registrados.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- RF-26/RF-27: Mensajes de contacto / incidencias -->
+    <div id="mensajes" class="dash-section" style="margin-top:24px;">
+      <div class="dash-section-header">
+        <h2 class="dash-section-title"> Mensajes recibidos</h2>
+        <span class="dash-badge">{{ total_mensajes }} sin leer</span>
+      </div>
+      <div class="dash-table-wrap">
+        <table class="dash-table">
+          <thead>
+            <tr><th>#</th><th>Nombre</th><th>Email</th><th>Mensaje</th><th>Estado</th><th>Fecha</th><th>Acción</th></tr>
+          </thead>
+          <tbody>
+            {% for m in mensajes %}
+            <tr {% if not m['leido'] %}style="font-weight:600"{% endif %}>
+              <td class="td-id">{{ m['id'] }}</td>
+              <td>{{ m['nombre'] }}</td>
+              <td class="td-email">{{ m['email'] }}</td>
+              <td style="max-width:260px;font-size:.85rem;">{{ m['mensaje'][:120] }}{% if m['mensaje']|length > 120 %}…{% endif %}</td>
+              <td>
+                {% if m['leido'] %}
+                  <span style="color:#888899;font-size:.8rem;">Leído</span>
+                {% else %}
+                  <span style="color:#ffb74d;font-size:.8rem;">● Nuevo</span>
+                {% endif %}
+              </td>
+              <td style="font-size:.8rem;color:#888899;">{{ m['fecha'] }}</td>
+              <td>
+                {% if not m['leido'] %}
+                <form action="/dashboard/mensaje/leido/{{ m['id'] }}" method="POST">
+                  <button type="submit" class="btn-del" style="background:rgba(255,183,77,.12);color:#ffb74d;border-color:#ffb74d;">Marcar leído</button>
+                </form>
+                {% endif %}
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7" class="td-empty">No hay mensajes aún.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- RF-15/RF-20: Bitácora de auditoría -->
+    <div id="bitacora" class="dash-section" style="margin-top:24px;">
+      <div class="dash-section-header">
+        <h2 class="dash-section-title"> Bitácora de auditoría</h2>
+        <span class="dash-badge">Últimos 50 eventos</span>
+      </div>
+      <div class="dash-table-wrap">
+        <table class="dash-table">
+          <thead>
+            <tr><th>Fecha y hora</th><th>Usuario</th><th>Acción</th><th>Detalle</th></tr>
+          </thead>
+          <tbody>
+            {% for b in bitacora %}
+            <tr>
+              <td style="font-size:.8rem;color:#888899;white-space:nowrap;">{{ b['fecha'] }}</td>
+              <td><span class="user-avatar" style="width:24px;height:24px;font-size:.7rem;">{{ b['usuario'][0]|upper }}</span> {{ b['usuario'] }}</td>
+              <td>
+                {% if 'LOGIN_FALLIDO' in b['accion'] %}
+                  {% set clase = 'badge-rojo' %}
+                {% elif 'LOGIN' in b['accion'] %}
+                  {% set clase = 'badge-verde' %}
+                {% elif 'DESACTIVAR' in b['accion'] %}
+                  {% set clase = 'badge-naranja' %}
+                {% else %}
+                  {% set clase = 'badge-azul' %}
+                {% endif %}
+                <span class="badge-accion {{ clase }}">{{ b['accion'] }}</span>
+              </td>
+              <td style="font-size:.85rem;color:#aaa;">{{ b['detalle'] }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" class="td-empty">Sin eventos registrados.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<footer class="main-footer" style="margin-top:0;">
+  <span class="footer-logo">XSTORE</span>
+  <span class="footer-text">&copy; 2026 XStore · Panel Admin</span>
+</footer>
+
+<script>
+const totalUsuarios = parseInt("{{ total_usuarios }}");
+const gridColor = 'rgba(255,255,255,0.06)';
+const textColor = '#888899';
+const defaultOptions = {
+  responsive: true, maintainAspectRatio: false,
+  plugins: { legend: { labels: { color: textColor, font: { family: 'Inter' } } } },
+  scales: {
+    x: { ticks: { color: textColor }, grid: { color: gridColor } },
+    y: { ticks: { color: textColor }, grid: { color: gridColor } }
+  }
+};
+new Chart(document.getElementById('chartUsuarios'), {
+  type: 'line',
+  data: { labels: ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'],
+    datasets: [{ label: 'Registros', data: [1,3,2,5,4,7,totalUsuarios],
+      borderColor: '#4f8ef7', backgroundColor: 'rgba(79,142,247,0.12)',
+      fill: true, tension: 0.4, pointBackgroundColor: '#4f8ef7', pointRadius: 5 }]
+  }, options: defaultOptions
+});
+new Chart(document.getElementById('chartJuegos'), {
+  type: 'bar',
+  data: { labels: ['RDR2','RE7','SH2','CP2077','L4D2','DS2','BR3','EA25','DeadSpace','Crash'],
+    datasets: [{ label: 'Popularidad',
+      data: [95,88,82,78,70,65,55,50,45,40],
+      backgroundColor: ['rgba(79,142,247,0.7)','rgba(61,232,122,0.7)','rgba(242,85,85,0.7)',
+        'rgba(255,183,77,0.7)','rgba(79,142,247,0.5)','rgba(61,232,122,0.5)',
+        'rgba(242,85,85,0.5)','rgba(255,183,77,0.5)','rgba(79,142,247,0.3)','rgba(61,232,122,0.3)'],
+      borderRadius: 6 }]
+  }, options: defaultOptions
+});
+new Chart(document.getElementById('chartVentas'), {
+  type: 'bar',
+  data: { labels: ['Ene','Feb','Mar','Abr','May','Jun'],
+    datasets: [{ label: 'Ventas (S/.)', data: [1200,1900,1500,2800,2200,3400],
+      backgroundColor: 'rgba(61,232,122,0.7)', borderRadius: 6 }]
+  }, options: defaultOptions
+});
+new Chart(document.getElementById('chartVisitas'), {
+  type: 'line',
+  data: { labels: ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'],
+    datasets: [{ label: 'Visitas', data: [45,62,58,80,74,110,95],
+      borderColor: '#ffb74d', backgroundColor: 'rgba(255,183,77,0.1)',
+      fill: true, tension: 0.4, pointBackgroundColor: '#ffb74d', pointRadius: 5 }]
+  }, options: defaultOptions
+});
+</script>
+
+</body>
+</html>

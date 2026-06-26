@@ -1,0 +1,92 @@
+/* auth.css */
+.auth-page {
+  min-height: calc(100vh - var(--header-h));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+}
+.auth-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 44px 40px;
+  width: 100%;
+  max-width: 420px;
+  box-shadow: 0 20px 60px rgba(0,0,0,.5);
+}
+.auth-logo {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-align: center;
+  margin-bottom: 28px;
+}
+.auth-logo span { color: var(--blue); }
+.auth-title {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 30px;
+  font-weight: 700;
+  margin: 0 0 4px 0;
+  text-align: center;
+}
+.auth-sub {
+  color: var(--muted);
+  text-align: center;
+  font-size: 14px;
+  margin: 0 0 30px 0;
+}
+.auth-divider {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 26px 0;
+}
+.auth-footer-text {
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+  margin-top: 20px;
+}
+.auth-footer-text a {
+  color: var(--blue);
+  text-decoration: none;
+  font-weight: 600;
+}
+.auth-footer-text a:hover { text-decoration: underline; }
+
+/* ── ADMIN HINT ─────────────────────── */
+.admin-hint {
+  margin-top: 22px;
+  background: rgba(79, 142, 247, 0.07);
+  border: 1px solid rgba(79, 142, 247, 0.25);
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.admin-hint-icon {
+  font-size: 22px;
+  flex-shrink: 0;
+}
+.admin-hint-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.admin-hint-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--blue);
+}
+.admin-hint-cred {
+  font-size: 13px;
+  color: var(--muted);
+}
+.admin-hint-cred b {
+  color: var(--text);
+  font-weight: 600;
+}

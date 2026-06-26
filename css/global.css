@@ -1,0 +1,265 @@
+/* =========================================
+   XSTORE — GLOBAL STYLES
+   Dark gaming aesthetic · 2026
+   ========================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600&display=swap');
+
+:root {
+  --bg:        #0d0d0f;
+  --surface:   #141418;
+  --surface2:  #1c1c22;
+  --border:    #27272f;
+  --border2:   #3a3a48;
+  --blue:      #4f8ef7;
+  --blue-dark: #2563eb;
+  --blue-glow: rgba(79, 142, 247, 0.18);
+  --green:     #3de87a;
+  --red:       #f25555;
+  --text:      #f0f0f5;
+  --muted:     #888899;
+  --muted2:    #555566;
+  --radius:    10px;
+  --header-h:  68px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Inter', 'Segoe UI', sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── HEADER ───────────────────────────── */
+.main-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  height: var(--header-h);
+  background: rgba(13, 13, 15, 0.92);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 40px;
+}
+
+.logo {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  color: var(--text);
+  text-decoration: none;
+  position: relative;
+}
+.logo span {
+  color: var(--blue);
+}
+
+.navigation {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nav-link {
+  color: var(--muted);
+  padding: 7px 14px;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+  border-radius: 6px;
+  transition: color .2s, background .2s;
+}
+.nav-link:hover {
+  color: var(--text);
+  background: var(--surface2);
+}
+.nav-link.active {
+  color: var(--blue);
+  background: var(--blue-glow);
+}
+.nav-link.danger { color: var(--red); }
+.nav-link.danger:hover { background: rgba(242, 85, 85, 0.12); }
+.nav-link.success { color: var(--green); }
+.nav-link.success:hover { background: rgba(61, 232, 122, 0.1); }
+
+.nav-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.nav-badge .count {
+  background: var(--blue);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 99px;
+  padding: 1px 7px;
+  line-height: 18px;
+}
+
+/* ── FOOTER ───────────────────────────── */
+.main-footer {
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding: 32px 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 80px;
+}
+.footer-logo {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--muted2);
+}
+.footer-text {
+  color: var(--muted2);
+  font-size: 13px;
+}
+
+/* ── UTILS ────────────────────────────── */
+.container {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.section {
+  padding: 60px 0;
+}
+
+.section-label {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--blue);
+  margin-bottom: 10px;
+}
+
+.section-title {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 36px;
+  font-weight: 700;
+  color: var(--text);
+  margin: 0 0 8px 0;
+  letter-spacing: .5px;
+}
+
+.section-sub {
+  color: var(--muted);
+  font-size: 15px;
+  margin: 0 0 40px 0;
+}
+
+/* ── BUTTONS ──────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 22px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  text-decoration: none;
+  border: none;
+  transition: all .2s;
+  font-family: 'Inter', sans-serif;
+  letter-spacing: .3px;
+}
+.btn-primary {
+  background: var(--blue);
+  color: #fff;
+}
+.btn-primary:hover {
+  background: var(--blue-dark);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(79, 142, 247, 0.35);
+}
+.btn-outline {
+  background: transparent;
+  color: var(--blue);
+  border: 1.5px solid var(--blue);
+}
+.btn-outline:hover {
+  background: var(--blue-glow);
+  transform: translateY(-1px);
+}
+.btn-ghost {
+  background: var(--surface2);
+  color: var(--text);
+}
+.btn-ghost:hover { background: var(--border2); }
+
+.btn-green {
+  background: var(--green);
+  color: #0d0d0f;
+  font-weight: 700;
+}
+.btn-green:hover {
+  background: #2ecc6a;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(61, 232, 122, 0.3);
+}
+
+/* ── FORM ELEMENTS ────────────────────── */
+.field {
+  margin-bottom: 18px;
+}
+.field label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 7px;
+}
+.field input,
+.field textarea {
+  width: 100%;
+  padding: 12px 14px;
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 15px;
+  font-family: 'Inter', sans-serif;
+  outline: none;
+  transition: border-color .2s;
+}
+.field input:focus,
+.field textarea:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px var(--blue-glow);
+}
+.field input::placeholder,
+.field textarea::placeholder {
+  color: var(--muted2);
+}
+
+/* ── DIVIDER ──────────────────────────── */
+.divider {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 0;
+}

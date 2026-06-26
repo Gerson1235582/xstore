@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>XStore | Mis pedidos</title>
+  <link rel="stylesheet" href="/css/global.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+  <link rel="stylesheet" href="/css/extra.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+
+<header class="main-header">
+  <a href="/" class="logo">X<span>STORE</span></a>
+  <nav class="navigation">
+    <a href="/" class="nav-link">Inicio</a>
+    <a href="/catalogo" class="nav-link">Catálogo</a>
+    <a href="/mis_pedidos" class="nav-link active">Mis pedidos</a>
+    <a href="/contacto" class="nav-link">Contacto</a>
+    <a href="/logout" class="nav-link danger">Salir</a>
+  </nav>
+</header>
+
+<main>
+  <div class="container">
+    <div class="page-header">
+      <h1 class="page-title">Mis pedidos</h1>
+      <p class="page-sub">Historial de compras, estado de tus keys y soporte postventa.</p>
+    </div>
+
+    {% if not pedidos %}
+      <div class="cart-empty">
+        <div class="empty-icon"><i class="fas fa-receipt"></i></div>
+        <h2>Aún no tienes pedidos</h2>
+        <p>Explora el catálogo y consigue tu primera key.</p>
+        <a href="/catalogo" class="btn btn-primary">Ver catálogo</a>
+      </div>
+    {% else %}
+      <div class="dash-table-wrap" style="background:var(--surface);border:1px solid var(--border);border-radius:14px;">
+        <table class="dash-table">
+          <thead>
+            <tr><th>Pedido</th><th>Fecha</th><th>Ítems</th><th>Método</th><th>Total</th><th>Estado</th><th>Acción</th></tr>
+          </thead>
+          <tbody>
+            {% for p in pedidos %}
+            <tr>
+              <td class="td-id">#{{ p.id }}</td>
+              <td style="font-size:.85rem;color:var(--muted);">{{ p.fecha }}</td>
+              <td>{{ p.items }} juego{{ 's' if p.items != 1 else '' }}</td>
+              <td><span class="plat-badge">{{ p.metodo_pago|capitalize }}</span></td>
+              <td style="color:var(--green);font-weight:700;">S/. {{ "%.2f"|format(p.total) }}</td>
+              <td><span class="badge-accion badge-verde">{{ p.estado|capitalize }}</span></td>
+              <td><a href="/pedido/{{ p.id }}" class="btn btn-outline" style="padding:6px 14px;font-size:12px;">Ver keys</a></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% endif %}
+  </div>
+</main>
+
+<footer class="main-footer">
+  <div class="footer-main">
+    <div>
+      <span class="footer-logo">XSTORE</span>
+      <span class="footer-text">&copy; 2026 XStore &mdash; Proyecto Académico de Tienda Gamer.</span>
+    </div>
+    <div class="footer-links">
+      <a href="/guia-compra-segura">Guía de compra segura</a>
+      <a href="/garantias">Garantías y devoluciones</a>
+      <a href="/contacto">Contacto</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

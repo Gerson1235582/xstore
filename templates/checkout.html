@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>XStore | Pagar pedido</title>
+  <link rel="stylesheet" href="/css/global.css">
+  <link rel="stylesheet" href="/css/tienda.css">
+  <link rel="stylesheet" href="/css/extra.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+
+<header class="main-header">
+  <a href="/" class="logo">X<span>STORE</span></a>
+  <nav class="navigation">
+    <a href="/" class="nav-link">Inicio</a>
+    <a href="/catalogo" class="nav-link">Catálogo</a>
+    <a href="/carrito" class="nav-link">Carrito</a>
+    <a href="/logout" class="nav-link danger">Salir</a>
+  </nav>
+</header>
+
+<main>
+  <div class="container">
+    <div class="page-header">
+      <h1 class="page-title">Medio de pago</h1>
+      <p class="page-sub">Elige cómo quieres pagar. Tu pedido se valida, se cobra y la(s) key(s) se entregan al instante.</p>
+    </div>
+
+    {% if errores %}
+      <div class="alert alert-error">
+        {% for e in errores %}<div>{{ e }}</div>{% endfor %}
+      </div>
+    {% endif %}
+
+    <div class="checkout-layout">
+
+      <form action="/checkout" method="POST" id="formCheckout" class="checkout-form">
+        <div class="pay-method-grid">
+          <label class="pay-method-card">
+            <input type="radio" name="metodo_pago" value="tarjeta" {% if metodo=='tarjeta' or not metodo %}checked{% endif %}>
+            <span class="pay-method-icon"><i class="fas fa-credit-card"></i></span>
+            <span>Tarjeta</span>
+            <span class="pay-method-sub">Visa / Mastercard</span>
+          </label>
+          <label class="pay-method-card">
+            <input type="radio" name="metodo_pago" value="yape" {% if metodo=='yape' %}checked{% endif %}>
+            <span class="pay-method-icon pay-icon-yape"><i class="fas fa-mobile-screen-button"></i></span>
+            <span>Yape</span>
+            <span class="pay-method-sub">Pago local en soles</span>
+          </label>
+          <label class="pay-method-card">
+            <input type="radio" name="metodo_pago" value="plin" {% if metodo=='plin' %}checked{% endif %}>
+            <span class="pay-method-icon pay-icon-plin"><i class="fas fa-mobile-screen-button"></i></span>
+            <span>Plin</span>
+            <span class="pay-method-sub">Pago local en soles</span>
+          </label>
+        </div>
+
+        <div class="pay-fields" id="camposTarjeta">
+          <div class="field">
+            <label>Número de tarjeta</label>
+            <input type="text" name="numero_tarjeta" placeholder="4111 1111 1111 1111" maxlength="19" inputmode="numeric">
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Vencimiento (MM/AA)</label>
+              <input type="text" name="vencimiento" placeholder="08/29" maxlength="5">
+            </div>
+            <div class="field">
+              <label>CVV</label>
+              <input type="text" name="cvv" placeholder="123" maxlength="4" inputmode="numeric">
+            </div>
+          </div>
+        </div>
+
+        <div class="pay-fields" id="camposBillet" style="display:none;">
+          <div class="field">
+            <label>Número de celular asociado</label>
+            <input type="text" name="telefono" placeholder="9XXXXXXXX" maxlength="9" inputmode="numeric">
+          </div>
+          <p class="pay-hint"><i class="fas fa-circle-info"></i> Te enviaremos una notificación a tu app para confirmar el pago (simulado, proyecto académico).</p>
+        </div>
+
+        <button type="submit" class="btn-pay" style="width:100%;">
+          <i class="fas fa-lock"></i> Pagar S/. {{ "%.2f"|format(total) }}
+        </button>
+        <p class="cart-security-note"><i class="fas fa-shield-halved"></i> Pasarela de pago simulada para fines académicos. No se procesan pagos reales.</p>
+      </form>
+
+      <aside class="cart-summary">
+        <h3>Resumen del pedido</h3>
+        {% for item in carrito %}
+        <div class="summary-row">
+          <span>{{ item.nombre }} ({{ item.plataforma }}) x{{ item.cantidad }}</span>
+          <span>S/. {{ "%.2f"|format(item.precio * item.cantidad) }}</span>
+        </div>
+        {% endfor %}
+        <div class="summary-row total">
+          <span>Total</span>
+          <span class="summary-total-price">S/. {{ "%.2f"|format(total) }}</span>
+        </div>
+      </aside>
+
+    </div>
+  </div>
+</main>
+
+<footer class="main-footer">
+  <div class="footer-main">
+    <div>
+      <span class="footer-logo">XSTORE</span>
+      <span class="footer-text">&copy; 2026 XStore &mdash; Proyecto Académico de Tienda Gamer.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="/js/checkout.js"></script>
+</body>
+</html>

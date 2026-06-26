@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>XStore | Tu Carrito</title>
+  <link rel="stylesheet" href="/css/global.css">
+  <link rel="stylesheet" href="/css/tienda.css?v={{ cache_version }}">
+  <link rel="stylesheet" href="/css/extra.css?v={{ cache_version }}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+
+<header class="main-header">
+  <a href="/" class="logo">X<span>STORE</span></a>
+  <nav class="navigation">
+    <a href="/" class="nav-link">Inicio</a>
+    <a href="/catalogo" class="nav-link">Catálogo</a>
+    {% if sesion and sesion.get('usuario') %}
+      <a href="/mis_pedidos" class="nav-link">Mis pedidos</a>
+    {% endif %}
+    <a href="/contacto" class="nav-link">Contacto</a>
+    <a href="/carrito" class="nav-link active nav-badge">
+      Carrito <span class="count">{{ carrito|length }}</span>
+    </a>
+    {% if sesion and sesion.get('usuario') %}
+      <a href="/logout" class="nav-link danger">Salir</a>
+    {% else %}
+      <a href="/login" class="nav-link success">Iniciar sesión</a>
+    {% endif %}
+  </nav>
+</header>
+
+<main>
+  <div class="container">
+    <div class="page-header">
+      <h1 class="page-title">Tu carrito</h1>
+      <p class="page-sub">Revisa tus títulos antes de proceder al pago.</p>
+    </div>
+
+    {% if not carrito %}
+      <div class="cart-empty">
+        <div class="empty-icon"><i class="fas fa-cart-shopping"></i></div>
+        <h2>Tu carrito está vacío</h2>
+        <p>¿Qué juego te llama la atención hoy?</p>
+        <a href="/catalogo" class="btn btn-primary">Ver catálogo</a>
+      </div>
+    {% else %}
+      <div class="cart-layout">
+
+        <div class="cart-table-wrap">
+          <table class="cart-table">
+            <thead>
+              <tr>
+                <th>Imagen</th>
+                <th>Juego</th>
+                <th>Plataforma</th>
+                <th>Precio</th>
+                <th>Cant.</th>
+                <th>Subtotal</th>
+                <th>Acción</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in carrito %}
+              <tr>
+                <td><img src="/img/{{ item.img }}" alt="{{ item.nombre }}" class="cart-img"></td>
+                <td class="cart-name">{{ item.nombre }}</td>
+                <td><span class="plat-badge">{{ item.plataforma }}</span></td>
+                <td class="cart-unit">S/. {{ "%.2f"|format(item.precio) }}</td>
+                <td>
+                  <div class="qty-control">
+                    <form action="/carrito/decrementar/{{ item.id }}" method="POST">
+                      <button type="submit" class="qty-btn">&minus;</button>
+                    </form>
+                    <span class="cart-qty">{{ item.cantidad }}</span>
+                    <form action="/carrito/incrementar/{{ item.id }}" method="POST">
+                      <button type="submit" class="qty-btn">+</button>
+                    </form>
+                  </div>
+                </td>
+                <td class="cart-sub">S/. {{ "%.2f"|format(item.precio * item.cantidad) }}</td>
+                <td>
+                  <form action="/eliminar_del_carrito/{{ item.id }}" method="POST">
+                    <button type="submit" class="btn-remove">Eliminar</button>
+                  </form>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <aside class="cart-summary">
+          <h3>Resumen del pedido</h3>
+          <div class="summary-row">
+            <span>Subtotal ({{ carrito|length }} producto{% if carrito|length != 1 %}s{% endif %})</span>
+            <span>S/. {{ "%.2f"|format(total) }}</span>
+          </div>
+          <div class="summary-row">
+            <span>Envío digital</span>
+            <span style="color:var(--green);">Gratis</span>
+          </div>
+          <div class="summary-row total">
+            <span>Total</span>
+            <span class="summary-total-price">S/. {{ "%.2f"|format(total) }}</span>
+          </div>
+          <a href="/checkout" class="btn-pay" style="display:block;text-align:center;text-decoration:none;">
+            Proceder al pago
+          </a>
+          <a href="/catalogo" class="btn btn-ghost" style="display:block;text-align:center;margin-top:12px;">
+            Seguir comprando
+          </a>
+          <p class="cart-security-note"><i class="fas fa-shield-halved"></i> Pago seguro · Yape, Plin y tarjeta · Keys verificadas antes del envío</p>
+        </aside>
+
+      </div>
+    {% endif %}
+  </div>
+</main>
+
+<footer class="main-footer">
+  <div class="footer-main">
+    <div>
+      <span class="footer-logo">XSTORE</span>
+      <span class="footer-text">&copy; 2026 XStore &mdash; Proyecto Académico de Tienda Gamer.</span>
+    </div>
+    <div class="footer-links">
+      <a href="/guia-compra-segura">Guía de compra segura</a>
+      <a href="/garantias">Garantías y devoluciones</a>
+      <a href="/contacto">Contacto</a>
+    </div>
+  </div>
+  <div class="footer-badges">
+    <span class="footer-badges-label">Aceptamos</span>
+    <span class="pay-badge pay-visa">Visa</span>
+    <span class="pay-badge pay-mc">Mastercard</span>
+    <span class="pay-badge pay-yape">Yape</span>
+    <span class="pay-badge pay-plin">Plin</span>
+  </div>
+</footer>
+
+</body>
+</html>

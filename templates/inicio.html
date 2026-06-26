@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>XStore | Tienda Gamer</title>
+  <link rel="stylesheet" href="/css/global.css">
+  <link rel="stylesheet" href="/css/inicio.css">
+  <link rel="stylesheet" href="/css/extra.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+
+<header class="main-header">
+  <a href="/" class="logo">X<span>STORE</span></a>
+  <nav class="navigation">
+    <a href="/" class="nav-link active">Inicio</a>
+    <a href="/catalogo" class="nav-link">Catálogo</a>
+    {% if sesion and sesion.get('usuario') %}
+      <a href="/mis_pedidos" class="nav-link">Mis pedidos</a>
+    {% endif %}
+    <a href="/contacto" class="nav-link">Contacto</a>
+    {% if sesion and sesion.get('usuario') %}
+      {% if sesion.get('es_admin') %}
+        <a href="/dashboard" class="nav-link" style="color:var(--blue);"> Dashboard</a>
+      {% endif %}
+      <span class="nav-link" style="color:var(--muted);cursor:default;">{{ sesion.get('usuario') }}</span>
+      <a href="/logout" class="nav-link danger">Salir</a>
+    {% else %}
+      <a href="/login" class="nav-link success">Iniciar sesión</a>
+    {% endif %}
+  </nav>
+</header>
+
+<main>
+  <div class="container">
+
+    <!-- HERO: Oferta de la semana (calculada desde el catálogo, no estática) -->
+    {% if oferta %}
+    <div class="hero">
+      <img src="/img/{{ oferta.img }}" alt="{{ oferta.nombre }}" class="hero-bg">
+      <div class="hero-overlay"></div>
+      <div class="hero-content">
+        <span class="hero-tag">Oferta de la semana &middot; -{{ oferta.oferta_pct }}%</span>
+        <h1 class="hero-title">{{ oferta.nombre }}</h1>
+        <p class="hero-desc">{{ oferta.desc }}</p>
+        <div class="hero-price">
+          <span class="hero-price-now">S/. {{ "%.2f"|format(oferta.precio) }}</span>
+          <span class="hero-price-before">S/. {{ "%.2f"|format(oferta.precio_antes) }}</span>
+        </div>
+        <a href="/catalogo" class="btn btn-primary">Comprar ahora &rarr;</a>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- TOP SELLERS / Destacados (rating real desde reseñas) -->
+    <section class="section">
+      <div class="section-label">Tendencias</div>
+      <h2 class="section-title">Los más vendidos hoy</h2>
+      <p class="section-sub">Únete a la comunidad y juega lo que todos están jugando.</p>
+
+      <div class="games-grid">
+        {% for j in destacados %}
+        <a href="/catalogo" class="game-card">
+          <img src="/img/{{ j.img }}" alt="{{ j.nombre }}">
+          <div class="game-card-body">
+            <div class="game-card-title">{{ j.nombre }}</div>
+            <div class="game-card-rating"><span class="stars" style="--rating:{{ j.rating }};"></span> {{ j.rating }} ({{ j.num_resenas }})</div>
+            <div class="game-card-price">S/. {{ "%.2f"|format(j.precio) }}</div>
+            <span class="game-card-rank">#{{ loop.index }} Top Ventas &middot; {{ j.plataforma }}</span>
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+
+      <div class="view-all-wrap">
+        <a href="/catalogo" class="btn btn-outline">Ver todo el catálogo &rarr;</a>
+      </div>
+    </section>
+
+    <!-- PLATAFORMAS -->
+    <div class="platforms">
+      <p>Keys 100% originales canjeables en</p>
+      <div class="platform-tags">
+        <span class="platform-tag">Steam</span>
+        <span class="platform-tag">Epic Games</span>
+        <span class="platform-tag">Rockstar Launcher</span>
+        <span class="platform-tag">EA App</span>
+      </div>
+    </div>
+
+    <!-- CONFIANZA -->
+    <div class="trust-strip">
+      <div class="trust-item"><i class="fas fa-shield-halved"></i> Keys verificadas antes del envío</div>
+      <div class="trust-item"><i class="fas fa-bolt"></i> Entrega digital inmediata</div>
+      <div class="trust-item"><i class="fas fa-mobile-screen-button"></i> Pagos con Yape y Plin</div>
+      <div class="trust-item"><i class="fas fa-headset"></i> Soporte y garantía postventa</div>
+    </div>
+
+  </div>
+</main>
+
+<footer class="main-footer">
+  <div class="footer-main">
+    <div>
+      <span class="footer-logo">XSTORE</span>
+      <span class="footer-text">&copy; 2026 XStore &mdash; Proyecto Académico de Tienda Gamer.</span>
+    </div>
+    <div class="footer-links">
+      <a href="/guia-compra-segura">Guía de compra segura</a>
+      <a href="/garantias">Garantías y devoluciones</a>
+      <a href="/contacto">Contacto</a>
+    </div>
+  </div>
+  <div class="footer-badges">
+    <span class="footer-badges-label">Aceptamos</span>
+    <span class="pay-badge pay-visa">Visa</span>
+    <span class="pay-badge pay-mc">Mastercard</span>
+    <span class="pay-badge pay-yape">Yape</span>
+    <span class="pay-badge pay-plin">Plin</span>
+    <span class="footer-badges-label footer-badges-label-2">Keys canjeables en</span>
+    <span class="plat-badge">Steam</span>
+    <span class="plat-badge">Epic Games</span>
+    <span class="plat-badge">Rockstar</span>
+    <span class="plat-badge">EA App</span>
+  </div>
+</footer>
+
+</body>
+</html>
